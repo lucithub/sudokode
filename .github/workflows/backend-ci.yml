@@ -29,6 +29,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Java 21
+        if: hashFiles('backend/pom.xml') != ''
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,14 +37,11 @@ jobs:
           cache: maven
 
       - name: Run Spotless, Unit, ArchUnit, Testcontainers & JaCoCo
+        if: hashFiles('backend/pom.xml') != ''
         run: |
-          if [ -f backend/pom.xml ]; then
-            cd backend
-            chmod +x mvnw
-            ./mvnw -B spotless:check verify
-          else
-            echo "No backend/pom.xml on this branch yet; skipping Maven verify."
-          fi
+          cd backend
+          chmod +x mvnw
+          ./mvnw -B spotless:check verify
 
       - name: SonarQube Cloud Scan
         if: env.SONAR_TOKEN != '' && hashFiles('backend/pom.xml') != ''
