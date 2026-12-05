@@ -1,0 +1,11 @@
+package com.sudokode.shared.error;
+
+public enum ErrorCode {
+    VALIDATION_ERROR,
+    RESOURCE_NOT_FOUND,
+    GAME_VERSION_CONFLICT,
+    DAILY_ATTEMPT_ALREADY_USED,
+    INVALID_BOARD_SOLUTION,
+    RATE_LIMIT_EXCEEDED,
+    INTERNAL_ERROR
+}

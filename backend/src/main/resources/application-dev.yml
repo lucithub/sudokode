@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:sudokode}
+    username: ${POSTGRES_USER:sudokode}
+    password: ${POSTGRES_PASSWORD:change_me_local_only}
+  jpa:
+    show-sql: false
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.sudokode: DEBUG
