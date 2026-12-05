@@ -1,0 +1,14 @@
+spring:
+  jpa:
+    show-sql: false
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    com.sudokode: INFO
+    org.testcontainers: INFO
