@@ -7,9 +7,12 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -98,12 +101,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        HttpHeaders headers = new HttpHeaders();
+        Set<HttpMethod> supported = ex.getSupportedHttpMethods();
+        if (supported != null && !supported.isEmpty()) {
+            headers.setAllow(supported);
+        }
         return build(
                 HttpStatus.METHOD_NOT_ALLOWED.value(),
                 ErrorCode.METHOD_NOT_ALLOWED,
                 "HTTP method '" + ex.getMethod() + "' is not supported for this endpoint",
                 request,
-                Map.of());
+                Map.of(),
+                headers);
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
@@ -167,6 +176,16 @@ public class GlobalExceptionHandler {
             String message,
             HttpServletRequest request,
             Map<String, String> fieldErrors) {
+        return build(status, errorCode, message, request, fieldErrors, new HttpHeaders());
+    }
+
+    private ResponseEntity<ApiErrorResponse> build(
+            int status,
+            ErrorCode errorCode,
+            String message,
+            HttpServletRequest request,
+            Map<String, String> fieldErrors,
+            HttpHeaders headers) {
         ApiErrorResponse body = new ApiErrorResponse(
                 Instant.now(clock),
                 status,
@@ -175,6 +194,6 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(),
                 MDC.get(RequestIdFilter.MDC_KEY),
                 fieldErrors);
-        return ResponseEntity.status(status).body(body);
+        return ResponseEntity.status(status).headers(headers).body(body);
     }
 }
