@@ -6,16 +6,23 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -31,7 +38,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ApiErrorResponse> handleDomain(DomainException ex, HttpServletRequest request) {
-        return build(ex.httpStatus(), ex.errorCode(), ex.getMessage(), request, Map.of());
+        HttpStatus status = resolveHttpStatus(ex.errorCode());
+        return build(status.value(), ex.errorCode(), ex.getMessage(), request, Map.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -39,7 +47,12 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-            fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
+            String message = Objects.requireNonNullElse(fieldError.getDefaultMessage(), "Invalid value");
+            fieldErrors.putIfAbsent(fieldError.getField(), message);
+        }
+        for (ObjectError globalError : ex.getBindingResult().getGlobalErrors()) {
+            String message = Objects.requireNonNullElse(globalError.getDefaultMessage(), "Invalid request");
+            fieldErrors.putIfAbsent(globalError.getObjectName(), message);
         }
         return build(
                 HttpStatus.BAD_REQUEST.value(),
@@ -47,6 +60,61 @@ public class GlobalExceptionHandler {
                 "Request validation failed",
                 request,
                 fieldErrors);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnreadableBody(
+            HttpMessageNotReadableException ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.BAD_REQUEST.value(),
+                ErrorCode.INVALID_REQUEST_BODY,
+                "Malformed or unreadable request payload",
+                request,
+                Map.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.BAD_REQUEST.value(),
+                ErrorCode.VALIDATION_ERROR,
+                "Invalid parameter value for '" + ex.getName() + "'",
+                request,
+                Map.of(ex.getName(), "Invalid value"));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingParam(
+            MissingServletRequestParameterException ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.BAD_REQUEST.value(),
+                ErrorCode.VALIDATION_ERROR,
+                "Missing required parameter '" + ex.getParameterName() + "'",
+                request,
+                Map.of(ex.getParameterName(), "Required parameter is missing"));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.METHOD_NOT_ALLOWED.value(),
+                ErrorCode.METHOD_NOT_ALLOWED,
+                "HTTP method '" + ex.getMethod() + "' is not supported for this endpoint",
+                request,
+                Map.of());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMediaTypeNotSupported(
+            HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(),
+                ErrorCode.UNSUPPORTED_MEDIA_TYPE,
+                "Unsupported Content-Type header",
+                request,
+                Map.of());
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
@@ -79,6 +147,18 @@ public class GlobalExceptionHandler {
                 "An unexpected error occurred",
                 request,
                 Map.of());
+    }
+
+    private HttpStatus resolveHttpStatus(ErrorCode errorCode) {
+        return switch (errorCode) {
+            case VALIDATION_ERROR, INVALID_REQUEST_BODY, INVALID_BOARD_SOLUTION -> HttpStatus.BAD_REQUEST;
+            case METHOD_NOT_ALLOWED -> HttpStatus.METHOD_NOT_ALLOWED;
+            case UNSUPPORTED_MEDIA_TYPE -> HttpStatus.UNSUPPORTED_MEDIA_TYPE;
+            case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case GAME_VERSION_CONFLICT, DAILY_ATTEMPT_ALREADY_USED -> HttpStatus.CONFLICT;
+            case RATE_LIMIT_EXCEEDED -> HttpStatus.TOO_MANY_REQUESTS;
+            case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
     }
 
     private ResponseEntity<ApiErrorResponse> build(

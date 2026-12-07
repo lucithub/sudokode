@@ -1,5 +1,6 @@
 package com.sudokode.architecture;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -11,17 +12,12 @@ import com.tngtech.archunit.lang.ArchRule;
 class HexagonalArchitectureTest {
 
     @ArchTest
-    static final ArchRule domainMustRemainFrameworkFree = noClasses()
+    static final ArchRule domainMustOnlyDependOnJavaAndDomain = classes()
             .that()
             .resideInAPackage("..domain..")
             .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage(
-                    "org.springframework..",
-                    "jakarta.persistence..",
-                    "com.fasterxml.jackson..",
-                    "..adapter..",
-                    "..application..")
+            .onlyDependOnClassesThat()
+            .resideInAnyPackage("java..", "..domain..")
             .allowEmptyShould(false);
 
     @ArchTest

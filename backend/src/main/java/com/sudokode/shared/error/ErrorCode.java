@@ -2,6 +2,9 @@ package com.sudokode.shared.error;
 
 public enum ErrorCode {
     VALIDATION_ERROR,
+    INVALID_REQUEST_BODY,
+    METHOD_NOT_ALLOWED,
+    UNSUPPORTED_MEDIA_TYPE,
     RESOURCE_NOT_FOUND,
     GAME_VERSION_CONFLICT,
     DAILY_ATTEMPT_ALREADY_USED,

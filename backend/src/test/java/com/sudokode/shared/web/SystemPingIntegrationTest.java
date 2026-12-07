@@ -2,6 +2,7 @@ package com.sudokode.shared.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,6 +53,26 @@ class SystemPingIntegrationTest {
         mockMvc.perform(get("/api/v1/system/ping").header(RequestIdFilter.HEADER_NAME, "req-walk-001"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(RequestIdFilter.HEADER_NAME, "req-walk-001"));
+    }
+
+    @Test
+    void unsafeRequestIdHeaderIsReplacedWithFreshUuid() throws Exception {
+        String unsafeHeader = "bad id with spaces and " + "x".repeat(70);
+        MvcResult result = mockMvc.perform(get("/api/v1/system/ping").header(RequestIdFilter.HEADER_NAME, unsafeHeader))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String returnedId = result.getResponse().getHeader(RequestIdFilter.HEADER_NAME);
+        assertThat(returnedId).isNotBlank().isNotEqualTo(unsafeHeader).hasSizeLessThanOrEqualTo(64);
+    }
+
+    @Test
+    void unsupportedHttpMethodReturns405WithTypedEnvelope() throws Exception {
+        mockMvc.perform(post("/api/v1/system/ping").header(RequestIdFilter.HEADER_NAME, "req-405-check"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.errorCode").value("METHOD_NOT_ALLOWED"))
+                .andExpect(jsonPath("$.requestId").value("req-405-check"));
     }
 
     @Test
