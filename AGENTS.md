@@ -10,7 +10,7 @@ Authoritative repository guide for AI coding agents. Keep this file concise, sta
 
 ## Repository Layout
 - `backend/` — Java 21 + Spring Boot 3.4.3 API (Maven Wrapper, Screaming + Hexagonal Architecture enforced by ArchUnit).
-- `frontend/` — Angular PWA (Signals + Tailwind CSS; planned in Issue `#3`, not yet scaffolded on `main`).
+- `frontend/` — Angular 21 PWA (Signals, Tailwind CSS v4, `@angular/localize`, Vitest).
 - `docs/` — Architecture documentation and ADRs.
 - `.planning/` — Live session progress, product spec, and roadmap.
 
@@ -18,8 +18,9 @@ Authoritative repository guide for AI coding agents. Keep this file concise, sta
 - **Backend** (from `backend/`):
   - Format: `./mvnw spotless:apply`
   - Full verification (Spotless, JUnit 5, ArchUnit, Testcontainers PostgreSQL, JaCoCo): `./mvnw spotless:check verify`
-- **Frontend** (once scaffolded, from `frontend/`):
-  - `npm run lint && npm test -- --watch=false && npm run build`
+- **Frontend** (from `frontend/`):
+  - Format: `npm run format` / `npm run format:check`
+  - Full verification: `npm run format:check && npm run lint && npm run test:ci && npm run build:i18n`
 - **Quality Gates:** SonarQube overall coverage `>= 80%`; JaCoCo domain line coverage `>= 85%`; Spotless must pass cleanly.
 - **Windows / Docker Backend Execution:**
   - Host OS is Windows with no local `java` or `mvn` in `PATH`.
