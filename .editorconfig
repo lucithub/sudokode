@@ -11,6 +11,9 @@ indent_size = 2
 [*.java]
 indent_size = 4
 
+[*.ts]
+quote_type = single
+
 [pom.xml]
 indent_size = 4
 
