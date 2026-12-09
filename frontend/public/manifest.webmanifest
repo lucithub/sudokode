@@ -1,0 +1,30 @@
+{
+  "name": "Sudokode",
+  "short_name": "Sudokode",
+  "description": "Technique-graded competitive & offline-ready Sudoku.",
+  "theme_color": "#16171A",
+  "background_color": "#16171A",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "icons/sudokode-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ]
+}

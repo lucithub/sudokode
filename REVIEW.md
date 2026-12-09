@@ -8,6 +8,10 @@ Reviewers (human and automated) should verify every PR against these repository 
   - `..domain..` must remain pure Java (`java.*` only) — no Spring, JPA, Jackson, Servlet, or `shared` dependencies.
   - Web adapters (`..adapter.in.web..`) must go through `..application..` ports and never call `..adapter.out..` directly.
   - Never expose JPA entities directly in REST controllers; use DTOs and MapStruct.
+- **Frontend (`frontend/`):** Container-Presentational + Signals + Pure TS Engine:
+  - Keep `core/engine` 100% framework-free TypeScript (zero `@angular/*` imports).
+  - Enforce `ChangeDetectionStrategy.OnPush`, native `input()` / `output()` signals, and zero explicit `any`.
+  - Keep JWT access tokens strictly in memory (`AuthStore` Signals) — never persist tokens in `localStorage` or `sessionStorage`.
 - **Error Handling:** All HTTP/domain/MVC errors must flow through `GlobalExceptionHandler` and return the `ApiErrorResponse` envelope (`timestamp`, `status`, `errorCode`, `message`, `path`, `requestId`, `fieldErrors`). Avoid letting MVC 4xx exceptions fall into a catch-all `500` handler.
 
 ## Security & Configuration

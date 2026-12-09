@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-bg-canvas: var(--sk-bg-canvas);
+  --color-bg-surface: var(--sk-bg-surface);
+  --color-border-subtle: var(--sk-border-subtle);
+  --color-text-primary: var(--sk-text-primary);
+  --color-text-muted: var(--sk-text-muted);
+  --color-accent-amber: var(--sk-accent-amber);
+}
+
+:root {
+  /* Atelier Ink (Light) baseline tokens — full token spec follows in M4.1 */
+  --sk-bg-canvas: #f6f5f1;
+  --sk-bg-surface: #ffffff;
+  --sk-border-subtle: #e2e0d8;
+  --sk-text-primary: #16171a;
+  --sk-text-muted: #5c606b;
+  --sk-accent-amber: #b87d00;
+}
+
+.dark {
+  /* Carbon Amber (Dark default) baseline tokens */
+  --sk-bg-canvas: #16171a;
+  --sk-bg-surface: #1e2025;
+  --sk-border-subtle: #2d3139;
+  --sk-text-primary: #f3f4f6;
+  --sk-text-muted: #9ca3af;
+  --sk-accent-amber: #e2b714;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-canvas font-sans text-text-primary antialiased;
+  }
+}

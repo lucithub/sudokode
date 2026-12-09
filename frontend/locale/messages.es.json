@@ -1,0 +1,12 @@
+{
+  "locale": "es",
+  "translations": {
+    "hub.tagline": "Sudoku competitivo graduado por técnicas y listo para jugar sin conexión.",
+    "hub.themeCarbonAmber": "Carbon Amber",
+    "hub.themeAtelierInk": "Atelier Ink",
+    "hub.gridSizeLabel": "Capacidad de grilla",
+    "hub.sessionLabel": "Modo de sesión",
+    "hub.sessionAuthenticated": "Autenticado",
+    "hub.sessionGuest": "Invitado"
+  }
+}
