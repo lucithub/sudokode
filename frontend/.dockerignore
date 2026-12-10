@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out-tsc/
+.angular/
+coverage/
+*.log
+.vscode/
+.DS_Store
+Thumbs.db
