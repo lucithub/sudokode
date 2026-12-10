@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY angular.json tsconfig.json tsconfig.app.json ngsw-config.json ./
+COPY .postcssrc.json angular.json tsconfig.json tsconfig.app.json ngsw-config.json ./
 COPY public ./public
 COPY locale ./locale
 COPY src ./src
