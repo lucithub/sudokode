@@ -20,7 +20,7 @@ Authoritative repository guide for AI coding agents. Keep this file concise, sta
   - Full verification (Spotless, JUnit 5, ArchUnit, Testcontainers PostgreSQL, JaCoCo): `./mvnw spotless:check verify`
 - **Frontend** (from `frontend/`):
   - Format: `npm run format` / `npm run format:check`
-  - Full verification: `npm run format:check && npm run lint && npm run test:ci && npm run build:i18n`
+  - Full verification: `npm run format:check && npm run check:contrast && npm run lint && npm run test:ci && npm run build:i18n`
 - **Quality Gates:** SonarQube overall coverage `>= 80%`; JaCoCo domain line coverage `>= 85%`; Spotless must pass cleanly.
 - **CI:** `.github/workflows/ci.yml` runs parallel `backend` / `frontend` / `docker` jobs on pushes to `main` and PRs; run the matching commands above locally before pushing.
 - **Windows / Docker Backend Execution:**

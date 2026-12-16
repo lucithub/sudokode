@@ -2,40 +2,212 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+/* Self-hosted variable fonts (latin + latin-ext) — zero external requests, zero CLS */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
 
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Fallback';
+  src: local('Arial');
+  ascent-override: 97.6%;
+  descent-override: 24.4%;
+  line-gap-override: 0%;
+  size-adjust: 103.6%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New');
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
+@theme {
+  --font-sans:
+    'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Surfaces */
   --color-bg-canvas: var(--sk-bg-canvas);
   --color-bg-surface: var(--sk-bg-surface);
+  --color-bg-elevated: var(--sk-bg-elevated);
+  --color-bg-selected: var(--sk-bg-selected);
+
+  /* Borders */
   --color-border-subtle: var(--sk-border-subtle);
+  --color-border-strong: var(--sk-border-strong);
+
+  /* Typography */
   --color-text-primary: var(--sk-text-primary);
   --color-text-muted: var(--sk-text-muted);
+  --color-text-on-accent: var(--sk-text-on-accent);
+
+  /* Semantic accents — strict separation: amber = ranked/focus, green = streaks/heatmap, red = conflicts */
   --color-accent-amber: var(--sk-accent-amber);
+  --color-accent-amber-text: var(--sk-accent-amber-text);
+  --color-focus-ring: var(--sk-focus-ring);
+
+  --color-streak-green: var(--sk-streak-green);
+  --color-streak-green-text: var(--sk-streak-green-text);
+  --color-success: var(--sk-success);
+
+  --color-danger: var(--sk-danger);
+  --color-danger-text: var(--sk-danger-text);
+
+  /* 52-week contribution heatmap scale */
+  --color-heatmap-0: var(--sk-heatmap-0);
+  --color-heatmap-1: var(--sk-heatmap-1);
+  --color-heatmap-2: var(--sk-heatmap-2);
+  --color-heatmap-3: var(--sk-heatmap-3);
+  --color-heatmap-4: var(--sk-heatmap-4);
+
+  /* Radii */
+  --radius-xs: 0.1875rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Elevation shadows */
+  --shadow-card: var(--sk-shadow-card);
+  --shadow-overlay: var(--sk-shadow-overlay);
 }
 
 :root {
-  /* Atelier Ink (Light) baseline tokens — full token spec follows in M4.1 */
+  color-scheme: light;
+
+  /* Atelier Ink (Light — High Contrast Warm Paper) */
   --sk-bg-canvas: #f6f5f1;
   --sk-bg-surface: #ffffff;
-  --sk-border-subtle: #e2e0d8;
-  --sk-text-primary: #16171a;
-  --sk-text-muted: #5c606b;
+  --sk-bg-elevated: #eceae3;
+  --sk-bg-selected: #fbf0c9;
+
+  --sk-border-subtle: #dfddd4;
+  --sk-border-strong: #2b2e36;
+
+  --sk-text-primary: #181a1f;
+  --sk-text-muted: #575c66;
+  --sk-text-on-accent: #181a1f;
+
   --sk-accent-amber: #b87d00;
+  --sk-accent-amber-text: #7d5300;
+  --sk-focus-ring: #b87d00;
+
+  --sk-streak-green: #1f883d;
+  --sk-streak-green-text: #187932;
+  --sk-success: #187932;
+
+  --sk-danger: #d63b3b;
+  --sk-danger-text: #c42b2b;
+
+  --sk-heatmap-0: #eceae3;
+  --sk-heatmap-1: #9be9a8;
+  --sk-heatmap-2: #40c463;
+  --sk-heatmap-3: #30a14e;
+  --sk-heatmap-4: #216e39;
+
+  --sk-shadow-card: 0 1px 2px 0 rgb(24 26 31 / 0.06);
+  --sk-shadow-overlay: 0 16px 40px -8px rgb(24 26 31 / 0.14);
 }
 
 .dark {
-  /* Carbon Amber (Dark default) baseline tokens */
+  color-scheme: dark;
+
+  /* Carbon Amber (Dark — Default) */
   --sk-bg-canvas: #16171a;
   --sk-bg-surface: #1e2025;
-  --sk-border-subtle: #2d3139;
-  --sk-text-primary: #f3f4f6;
-  --sk-text-muted: #9ca3af;
+  --sk-bg-elevated: #262930;
+  --sk-bg-selected: #332d1e;
+
+  --sk-border-subtle: #2c3038;
+  --sk-border-strong: #586070;
+
+  --sk-text-primary: #edeff2;
+  --sk-text-muted: #9aa1ae;
+  --sk-text-on-accent: #16171a;
+
   --sk-accent-amber: #e2b714;
+  --sk-accent-amber-text: #e2b714;
+  --sk-focus-ring: #e2b714;
+
+  --sk-streak-green: #3fb950;
+  --sk-streak-green-text: #3fb950;
+  --sk-success: #3fb950;
+
+  --sk-danger: #f06a6a;
+  --sk-danger-text: #f06a6a;
+
+  --sk-heatmap-0: #262930;
+  --sk-heatmap-1: #0e4429;
+  --sk-heatmap-2: #006d32;
+  --sk-heatmap-3: #26a641;
+  --sk-heatmap-4: #39d353;
+
+  --sk-shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --sk-shadow-overlay: 0 16px 40px -8px rgb(0 0 0 / 0.65);
 }
 
 @layer base {
   body {
     @apply bg-bg-canvas font-sans text-text-primary antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

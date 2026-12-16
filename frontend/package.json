@@ -12,6 +12,7 @@
     "lint": "ng lint",
     "format": "prettier --write \"src/**/*.{ts,html,css,json}\" \"public/**/*.webmanifest\" \"locale/**/*.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,css,json}\" \"public/**/*.webmanifest\" \"locale/**/*.json\"",
+    "check:contrast": "node scripts/check-contrast.mjs",
     "i18n:extract": "ng extract-i18n --format=json --output-path=locale"
   },
   "private": true,
@@ -33,6 +34,8 @@
     "@angular/compiler-cli": "^21.2.0",
     "@angular/localize": "^21.2.27",
     "@eslint/js": "^10.0.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@tailwindcss/postcss": "^4.1.12",
     "@vitest/coverage-v8": "^4.0.8",
     "angular-eslint": "21.4.0",

@@ -67,6 +67,8 @@ jobs:
         run: npm ci
       - name: Prettier format check
         run: npm run format:check
+      - name: WCAG 2.1 AA contrast check
+        run: npm run check:contrast
       - name: ESLint
         run: npm run lint
       - name: Vitest unit tests (headless, coverage)

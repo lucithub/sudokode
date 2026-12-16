@@ -80,7 +80,7 @@ flowchart TD
 
 ## 4. Frontend Architecture — Angular + Signals + Pure TS Engine
 
-The frontend (`frontend/`) uses standalone Angular components (`strict: true`), native **Signals** for reactive state, **Tailwind CSS** backed by CSS custom-property design tokens, and a framework-agnostic TypeScript puzzle engine.
+The frontend (`frontend/`) uses standalone Angular components (`strict: true`), native **Signals** for reactive state, **Tailwind CSS** backed by CSS custom-property design tokens (see [`docs/DESIGN.md`](./DESIGN.md)), and a framework-agnostic TypeScript puzzle engine.
 
 ```text
 frontend/src/app/

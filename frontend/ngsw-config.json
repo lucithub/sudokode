@@ -9,6 +9,7 @@
         "files": [
           "/favicon.ico",
           "/icons/sudokode-mark.svg",
+          "/fonts/**",
           "/index.csr.html",
           "/index.html",
           "/manifest.webmanifest",
