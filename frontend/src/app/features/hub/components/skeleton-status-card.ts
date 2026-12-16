@@ -25,7 +25,7 @@ import { BrandMark } from '../../../shared/ui/brand-mark/brand-mark';
         <button
           type="button"
           (click)="themeToggled.emit()"
-          class="rounded-lg border border-border-subtle px-3 py-1.5 font-mono text-xs font-medium text-text-primary transition-colors hover:border-accent-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-amber"
+          class="rounded-lg border border-border-subtle px-3 py-1.5 font-mono text-xs font-medium text-text-primary transition-colors hover:border-accent-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           @if (theme() === 'carbon-amber') {
             <span i18n="@@hub.themeCarbonAmber">Carbon Amber</span>
@@ -38,7 +38,9 @@ import { BrandMark } from '../../../shared/ui/brand-mark/brand-mark';
       <dl class="mt-6 grid grid-cols-2 gap-3 border-t border-border-subtle pt-4 text-sm">
         <div class="rounded-lg border border-border-subtle px-3 py-2">
           <dt i18n="@@hub.gridSizeLabel" class="text-xs text-text-muted">Grid capacity</dt>
-          <dd class="mt-0.5 font-mono font-semibold text-accent-amber">{{ boardCells() }}</dd>
+          <dd class="mt-0.5 font-mono font-semibold tabular-nums text-accent-amber-text">
+            {{ boardCells() }}
+          </dd>
         </div>
 
         <div class="rounded-lg border border-border-subtle px-3 py-2">

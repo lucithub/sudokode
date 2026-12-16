@@ -24,14 +24,14 @@ Sudokode — A logic puzzle app built from scratch as a personal project. Play c
 sudokode/
 ├── backend/            # Spring Boot API (Hexagonal + Screaming Architecture)
 ├── frontend/           # Angular PWA (Signals + Tailwind CSS)
-├── docs/               # Architecture documentation & ADRs
+├── docs/               # Architecture, Design System & ADRs
 ├── docker-compose.yml  # Unified local & production-like container topology
 └── .env.example        # Environment variable template
 ```
 
 ## Documentation
 
-Architectural boundaries, security flows, data models, and Architecture Decision Records (ADRs) live in [`docs/`](./docs/).
+Architectural boundaries, security flows, data models, and Architecture Decision Records (ADRs) live in [`docs/`](./docs/) — see [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) and [`docs/DESIGN.md`](./docs/DESIGN.md).
 
 ## License
 
