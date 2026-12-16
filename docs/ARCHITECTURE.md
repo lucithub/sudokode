@@ -284,9 +284,10 @@ sequenceDiagram
 
 - **Health & Readiness:** Spring Boot Actuator exposes `/actuator/health` (restricted internal details) for container orchestration and Nginx upstream checks.
 - **Structured Correlation Logging:** Every inbound request receives an `X-Request-Id` (preserved from Nginx or generated via `OncePerRequestFilter`), injected into SLF4J **MDC** and echoed in responses. `dev` emits readable console logs; `prod` emits structured **JSON** logs (`timestamp`, `level`, `requestId`, `userId`, `logger`, `message`).
-- **Automated Quality Gates (GitHub Actions CI):**
-  - **Backend:** Spotless format check, pure JUnit 5 domain suite, JaCoCo minimum domain coverage gate, ArchUnit hexagonal boundary rules, and Testcontainers integration tests against real PostgreSQL.
+- **Automated Quality Gates (GitHub Actions CI):** `.github/workflows/ci.yml` runs on every push to `main` and every pull request with three parallel jobs:
+  - **Backend:** Spotless format check, pure JUnit 5 domain suite, JaCoCo minimum domain coverage gate, ArchUnit hexagonal boundary rules, Testcontainers integration tests against real PostgreSQL, and SonarQube Cloud scan.
   - **Frontend:** `angular-eslint`, Prettier format check, Vitest unit tests (engine + components), and localized production PWA build (`strict: true` + template type-checking).
+  - **Containers:** `docker compose config --quiet` validation plus multi-stage backend/frontend image builds (BuildKit with GitHub Actions layer cache).
 
 ---
 

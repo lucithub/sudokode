@@ -1,5 +1,7 @@
 # Sudokode
 
+[![CI](https://github.com/lucithub/sudokode/actions/workflows/ci.yml/badge.svg)](https://github.com/lucithub/sudokode/actions/workflows/ci.yml)
+
 Sudokode — A logic puzzle app built from scratch as a personal project. Play classic 9×9 Sudoku with clean UI, smart notes, and multiple difficulty levels. Designed to showcase frontend architecture, state management, and problem-solving skills.
 
 ---
