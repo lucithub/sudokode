@@ -22,6 +22,7 @@ Authoritative repository guide for AI coding agents. Keep this file concise, sta
   - Format: `npm run format` / `npm run format:check`
   - Full verification: `npm run format:check && npm run lint && npm run test:ci && npm run build:i18n`
 - **Quality Gates:** SonarQube overall coverage `>= 80%`; JaCoCo domain line coverage `>= 85%`; Spotless must pass cleanly.
+- **CI:** `.github/workflows/ci.yml` runs parallel `backend` / `frontend` / `docker` jobs on pushes to `main` and PRs; run the matching commands above locally before pushing.
 - **Windows / Docker Backend Execution:**
   - Host OS is Windows with no local `java` or `mvn` in `PATH`.
   - Run Maven via Docker (`maven:3.9.9-eclipse-temurin-21`) using `--rm --name sudokode-build` and persistent cache `-v sudokode-m2-cache:/root/.m2`.
