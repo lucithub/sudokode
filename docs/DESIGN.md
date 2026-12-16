@@ -22,7 +22,7 @@ Sudokode ships two first-class themes controlled by the `.dark` class on `<html>
 - **`Atelier Ink` (Light — Warm Paper):** High-contrast warm paper canvas (`#F6F5F1`), crisp white cards (`#FFFFFF`), warm stone elevated wells (`#ECEAE3`), ochre amber accent (`#B87D00` for fills/borders; `#7D5300` for AA-compliant text).
 
 > **Why separate fill and text semantic tokens in Light mode?**
-> On warm paper (`#F6F5F1`) and stone (`#ECEAE3`), Figma's accent fill (`#B87D00`, `3.22:1`), conflict fill (`#D63B3B`, `4.23:1`), and streak fill (`#1F883D`, `4.14:1`) pass WCAG 2.1 AA for **non-text UI elements (`>= 3:1`)** but fall below `4.5:1` for normal body text. Dedicated `*-text` tokens (`#7D5300`, `#C42B2B`, `#187932`) preserve the exact Figma fills for buttons, dots, borders, and badges while guaranteeing `>= 4.5:1` contrast for all text.
+> On warm paper (`#F6F5F1`) and stone (`#ECEAE3`), Figma's accent fill (`#B87D00`, `3.22:1` on canvas / `2.92:1` on elevated), conflict fill (`#D63B3B`, `4.23:1`), and streak fill (`#1F883D`, `4.14:1`) pass WCAG 2.1 AA for non-text fills on canvas/surface (`>= 3:1`) but fall below `4.5:1` for normal body text. Dedicated `*-text` tokens (`#7D5300`, `#C42B2B`, `#187932`) preserve the exact Figma fills while guaranteeing `>= 4.5:1` contrast for all text; `--sk-focus-ring` (`#A67000` in Light, `>= 3.53:1`) and `--sk-border-strong` (`#6E778A` in Dark, `>= 3.04:1`) are tuned independently so focus rings and 3×3 structural borders pass `>= 3:1` across every surface including `bg-elevated` and `bg-selected`.
 
 ---
 
@@ -39,7 +39,7 @@ Raw CSS variables use the `--sk-*` namespace under `:root` (`Atelier Ink`) and `
 | `--sk-bg-elevated` | `bg-bg-elevated` | `#262930` | `#ECEAE3` | Hover wells, Sudoku peer highlights, digit keycaps, empty heatmap cells |
 | `--sk-bg-selected` | `bg-bg-selected` | `#332D1E` | `#FBF0C9` | Active Sudoku cell and active selection tint |
 | `--sk-border-subtle` | `border-border-subtle` | `#2C3038` | `#DFDDD4` | Card outlines, section dividers, 1×1 inner grid lines |
-| `--sk-border-strong` | `border-border-strong` | `#586070` | `#2B2E36` | 3×3 Sudoku box boundaries, high-emphasis dividers |
+| `--sk-border-strong` | `border-border-strong` | `#6E778A` | `#2B2E36` | 3×3 Sudoku box boundaries, high-emphasis dividers |
 
 ### 3.2 Foreground / Text
 
@@ -55,7 +55,7 @@ Raw CSS variables use the `--sk-*` namespace under `:root` (`Atelier Ink`) and `
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | **Ranked & Focus** | `--sk-accent-amber` | `accent-amber` | `#E2B714` | `#B87D00` | Primary CTA fills, active borders, Ranked division bar fills, icons (non-text) |
 | **Ranked & Focus** | `--sk-accent-amber-text` | `accent-amber-text` | `#E2B714` | `#7D5300` | AA-safe text: player digits, RP counters, active nav links, highlighted labels |
-| **Focus Ring** | `--sk-focus-ring` | `focus-ring` | `#E2B714` | `#B87D00` | Keyboard `:focus-visible` outlines (`2px solid`, `2px` offset) |
+| **Focus Ring** | `--sk-focus-ring` | `focus-ring` | `#E2B714` | `#A67000` | Keyboard `:focus-visible` outlines (`2px solid`, `2px` offset) |
 | **Streaks & Habit** | `--sk-streak-green` | `streak-green` | `#3FB950` | `#1F883D` | Streak status dot, habit icons, non-text badges |
 | **Streaks & Habit** | `--sk-streak-green-text` | `streak-green-text` | `#3FB950` | `#187932` | AA-safe streak counts (`19d streak`) and habit copy |
 | **Success** | `--sk-success` | `success` | `#3FB950` | `#187932` | Clean-solve confirmation and verified status text |

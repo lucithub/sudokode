@@ -65,12 +65,14 @@ const textForegrounds = [
 ];
 
 const uiSurfaces = ['--sk-bg-canvas', '--sk-bg-surface'];
-const uiAccents = [
-  '--sk-accent-amber',
-  '--sk-focus-ring',
-  '--sk-streak-green',
-  '--sk-danger',
+const elevatedUiSurfaces = [
+  '--sk-bg-canvas',
+  '--sk-bg-surface',
+  '--sk-bg-elevated',
+  '--sk-bg-selected',
 ];
+const uiAccents = ['--sk-accent-amber', '--sk-streak-green', '--sk-danger'];
+const elevatedUiIndicators = ['--sk-focus-ring', '--sk-border-strong'];
 
 const themes = [
   { name: 'Atelier Ink (Light :root)', selector: ':root' },
@@ -100,6 +102,12 @@ for (const theme of themes) {
 
   for (const bg of uiSurfaces) {
     for (const fg of uiAccents) {
+      checks.push({ fg, bg, min: UI_MIN });
+    }
+  }
+
+  for (const bg of elevatedUiSurfaces) {
+    for (const fg of elevatedUiIndicators) {
       checks.push({ fg, bg, min: UI_MIN });
     }
   }
