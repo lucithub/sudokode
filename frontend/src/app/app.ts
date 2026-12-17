@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthStore } from './core/auth/auth-store';
@@ -16,8 +17,14 @@ import { TopBar } from './shared/ui/top-bar/top-bar';
   styleUrl: './app.css',
 })
 export class App {
+  private readonly document = inject(DOCUMENT);
   protected readonly themeStore = inject(ThemeStore);
   protected readonly authStore = inject(AuthStore);
   protected readonly localeStore = inject(LocaleStore);
   protected readonly paletteStore = inject(CommandPaletteStore);
+
+  protected skipToMain(event: Event): void {
+    event.preventDefault();
+    this.document.getElementById('main-content')?.focus();
+  }
 }

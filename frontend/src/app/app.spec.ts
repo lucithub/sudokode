@@ -101,4 +101,20 @@ describe('App shell, navigation & HubPage', () => {
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Profile');
   });
+
+  it('focuses #main-content on skip link click without leaving the current route', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const skipLink = el.querySelector('a[href="#main-content"]') as HTMLAnchorElement;
+    const main = el.querySelector('#main-content') as HTMLElement;
+    const focusSpy = vi.spyOn(main, 'focus');
+
+    const clickEvent = new MouseEvent('click', { cancelable: true });
+    skipLink.dispatchEvent(clickEvent);
+
+    expect(clickEvent.defaultPrevented).toBe(true);
+    expect(focusSpy).toHaveBeenCalled();
+  });
 });

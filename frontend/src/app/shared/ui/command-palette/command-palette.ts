@@ -239,21 +239,21 @@ export class CommandPalette {
       {
         id: 'mode-daily',
         category: 'play',
-        label: $localize`:@@cmd.launchDaily:Launch Daily Challenge`,
+        label: $localize`:@@cmd.launchDaily:Go to Daily Challenge`,
         keywords: ['daily', 'challenge', 'today', 'play'],
         run: () => this.navigateTo('/', { mode: 'daily' }),
       },
       {
         id: 'mode-ranked',
         category: 'play',
-        label: $localize`:@@cmd.launchRanked:Launch Ranked Match`,
+        label: $localize`:@@cmd.launchRanked:Go to Ranked Match`,
         keywords: ['ranked', 'rp', 'competitive', 'play'],
         run: () => this.navigateTo('/', { mode: 'ranked' }),
       },
       {
         id: 'mode-casual',
         category: 'play',
-        label: $localize`:@@cmd.launchCasual:Launch Casual Practice`,
+        label: $localize`:@@cmd.launchCasual:Go to Casual Practice`,
         keywords: ['casual', 'practice', 'offline', 'play'],
         run: () => this.navigateTo('/', { mode: 'casual' }),
       },
@@ -353,6 +353,18 @@ export class CommandPalette {
         queueMicrotask(() => target.focus());
       }
     });
+
+    effect(() => {
+      const open = this.paletteStore.isOpen();
+      const view = this.paletteStore.view();
+      const activeId = this.activeOptionId();
+
+      if (open && view === 'commands' && activeId) {
+        queueMicrotask(() => {
+          this.document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
+        });
+      }
+    });
   }
 
   protected onDocumentKeydown(event: KeyboardEvent): void {
@@ -364,9 +376,23 @@ export class CommandPalette {
       return;
     }
 
-    if (event.key === 'Escape' && this.paletteStore.isOpen()) {
+    if (!this.paletteStore.isOpen()) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
       event.preventDefault();
       this.closePalette();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      if (this.paletteStore.view() === 'commands') {
+        this.searchInput()?.nativeElement.focus();
+      } else {
+        this.backButton()?.nativeElement.focus();
+      }
     }
   }
 

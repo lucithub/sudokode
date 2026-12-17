@@ -121,4 +121,37 @@ describe('CommandPalette', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/leaderboards'], undefined);
     expect(paletteStore.isOpen()).toBe(false);
   });
+
+  it('contains Tab focus within the open palette in both views', async () => {
+    const fixture = TestBed.createComponent(CommandPalette);
+    const paletteStore = TestBed.inject(CommandPaletteStore);
+
+    paletteStore.open();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const searchInput = fixture.nativeElement.querySelector(
+      '[data-testid="palette-search-input"]',
+    ) as HTMLInputElement;
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, cancelable: true });
+    document.dispatchEvent(tabEvent);
+    fixture.detectChanges();
+
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(searchInput);
+
+    paletteStore.showShortcuts();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const backBtn = fixture.nativeElement.querySelector(
+      '[data-testid="palette-back-button"]',
+    ) as HTMLButtonElement;
+    const tabShortcutsEvent = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+    document.dispatchEvent(tabShortcutsEvent);
+    fixture.detectChanges();
+
+    expect(tabShortcutsEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(backBtn);
+  });
 });

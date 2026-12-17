@@ -11,12 +11,12 @@ export function buildLocalizedPath(
   search: string,
   target: SudokodeLocale,
 ): string {
-  const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const normalizedPath = `/${pathname.replace(/^\/+/, '')}`;
   const withoutEsPrefix =
     normalizedPath === '/es'
       ? '/'
       : normalizedPath.startsWith('/es/')
-        ? normalizedPath.slice(3)
+        ? `/${normalizedPath.slice(4).replace(/^\/+/, '')}`
         : normalizedPath;
 
   const targetPath =
@@ -52,7 +52,12 @@ export class LocaleStore {
     }
 
     const nextUrl = buildLocalizedPath(win.location.pathname, win.location.search, target);
-    this.navigate(nextUrl);
+    const resolved = new URL(nextUrl, win.location.origin);
+    if (resolved.origin !== win.location.origin) {
+      return;
+    }
+
+    this.navigate(`${resolved.pathname}${resolved.search}`);
   }
 
   toggleLocale(): void {

@@ -10,6 +10,7 @@ describe('LocaleStore & buildLocalizedPath', () => {
 
     expect(buildLocalizedPath('/es/', '', 'en')).toBe('/');
     expect(buildLocalizedPath('/es', '', 'en')).toBe('/');
+    expect(buildLocalizedPath('/es//evil.com', '', 'en')).toBe('/evil.com');
     expect(buildLocalizedPath('/es/leaderboards', '?page=2', 'en')).toBe('/leaderboards?page=2');
   });
 

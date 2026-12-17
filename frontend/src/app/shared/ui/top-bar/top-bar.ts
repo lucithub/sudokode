@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SudokodeTheme } from '../../../core/theme/theme-store';
 import { BrandMark } from '../brand-mark/brand-mark';
@@ -10,12 +10,12 @@ import { BrandMark } from '../brand-mark/brand-mark';
   template: `
     <header class="w-full border-b border-border-subtle bg-bg-canvas">
       <div
-        class="mx-auto flex h-14 max-w-[72.5rem] items-center justify-between gap-4 px-4 sm:px-6"
+        class="mx-auto flex min-h-14 max-w-[72.5rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-0"
       >
-        <div class="flex items-center gap-6">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-6">
           <a
             routerLink="/"
-            class="inline-flex items-center gap-2.5 rounded-md py-1 text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            class="inline-flex items-center gap-2 rounded-md py-1 text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             <app-brand-mark [size]="28" />
             <span class="font-sans text-lg font-bold tracking-tight">sudokode</span>
@@ -31,7 +31,7 @@ import { BrandMark } from '../brand-mark/brand-mark';
               routerLinkActive="text-accent-amber-text"
               [routerLinkActiveOptions]="{ exact: true }"
               i18n="@@nav.play"
-              class="rounded-md px-2.5 py-1.5 text-sm font-medium text-text-muted transition-colors duration-100 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              class="rounded-md px-2 py-1 text-sm font-medium text-text-muted transition-colors duration-100 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-2.5 sm:py-1.5"
             >
               play
             </a>
@@ -39,7 +39,7 @@ import { BrandMark } from '../brand-mark/brand-mark';
               routerLink="/leaderboards"
               routerLinkActive="text-accent-amber-text"
               i18n="@@nav.leaderboards"
-              class="rounded-md px-2.5 py-1.5 text-sm font-medium text-text-muted transition-colors duration-100 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              class="rounded-md px-2 py-1 text-sm font-medium text-text-muted transition-colors duration-100 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-2.5 sm:py-1.5"
             >
               leaderboards
             </a>
@@ -47,7 +47,7 @@ import { BrandMark } from '../brand-mark/brand-mark';
               routerLink="/profile"
               routerLinkActive="text-accent-amber-text"
               i18n="@@nav.profile"
-              class="rounded-md px-2.5 py-1.5 text-sm font-medium text-text-muted transition-colors duration-100 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              class="rounded-md px-2 py-1 text-sm font-medium text-text-muted transition-colors duration-100 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-2.5 sm:py-1.5"
             >
               profile
             </a>
@@ -69,7 +69,7 @@ import { BrandMark } from '../brand-mark/brand-mark';
 
           <span
             data-testid="streak-pill"
-            [attr.aria-label]="streakDays() + ' day streak'"
+            [attr.aria-label]="streakAriaLabel()"
             class="inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-bg-surface px-2 py-1 font-mono text-xs font-medium tabular-nums text-streak-green-text"
           >
             <span class="size-2 rounded-full bg-streak-green" aria-hidden="true"></span>
@@ -80,9 +80,7 @@ import { BrandMark } from '../brand-mark/brand-mark';
             type="button"
             (click)="themeToggled.emit()"
             [attr.aria-pressed]="theme() === 'carbon-amber'"
-            [attr.aria-label]="
-              theme() === 'carbon-amber' ? 'Switch to light theme' : 'Switch to dark theme'
-            "
+            [attr.aria-label]="themeToggleAriaLabel()"
             data-testid="theme-toggle"
             class="rounded-md border border-border-subtle bg-bg-surface px-2.5 py-1 font-mono text-xs font-medium text-text-primary transition-colors duration-100 hover:border-accent-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
@@ -117,4 +115,14 @@ export class TopBar {
 
   readonly paletteTriggerClicked = output<void>();
   readonly themeToggled = output<void>();
+
+  protected readonly themeToggleAriaLabel = computed(() =>
+    this.theme() === 'carbon-amber'
+      ? $localize`:@@topbar.switchToLightAriaLabel:Switch to light theme`
+      : $localize`:@@topbar.switchToDarkAriaLabel:Switch to dark theme`,
+  );
+
+  protected readonly streakAriaLabel = computed(
+    () => $localize`:@@topbar.streakAriaLabel:${this.streakDays()}:days: day streak`,
+  );
 }
