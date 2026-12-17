@@ -3,19 +3,64 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
+import { AuthStore } from './core/auth/auth-store';
+import { LocaleStore } from './core/i18n/locale-store';
 import { ThemeStore } from './core/theme/theme-store';
 
-describe('App & HubPage walking skeleton', () => {
+describe('App shell, navigation & HubPage', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes)],
     }).compileComponents();
   });
 
-  it('creates the root application shell', () => {
+  it('creates the root application shell with TopBar and Footer', () => {
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance).toBeTruthy();
+    expect(el.querySelector('header nav')).not.toBeNull();
+    expect(el.querySelector('[data-testid="streak-pill"]')?.textContent).toContain('0d');
+    expect(el.querySelector('[data-testid="user-pill"]')?.textContent).toContain('guest');
+
+    const cafecitoLink = el.querySelector(
+      'footer a[href="https://cafecito.app/lvcafecito"]',
+    ) as HTMLAnchorElement | null;
+    expect(cafecitoLink).not.toBeNull();
+    expect(cafecitoLink?.rel).toContain('noopener');
+  });
+
+  it('displays authenticated username in TopBar when signed in', () => {
+    const authStore = TestBed.inject(AuthStore);
+    authStore.setSession('mock-jwt', {
+      id: '1',
+      username: 'lucas',
+      displayName: 'Lucas',
+    });
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const userPill = fixture.nativeElement.querySelector('[data-testid="user-pill"]');
+    expect(userPill?.textContent).toContain('@lucas');
+  });
+
+  it('wires Footer EN / ES switcher to LocaleStore', () => {
+    const localeStore = TestBed.inject(LocaleStore);
+    const switchSpy = vi.spyOn(localeStore, 'switchLocale').mockImplementation(() => undefined);
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const esButton = fixture.nativeElement.querySelector(
+      '[data-testid="locale-es"]',
+    ) as HTMLButtonElement;
+    esButton.click();
+
+    expect(switchSpy).toHaveBeenCalledWith('es');
   });
 
   it('renders the lazy-loaded HubPage and toggles Signals theme state', async () => {
@@ -43,5 +88,17 @@ describe('App & HubPage walking skeleton', () => {
     themeStore.setTheme('carbon-amber');
     await harness.fixture.whenStable();
     expect(themeStore.isDark()).toBe(true);
+  });
+
+  it('navigates to /leaderboards and /profile routes', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/leaderboards');
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Leaderboards');
+
+    await harness.navigateByUrl('/profile');
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Profile');
   });
 });

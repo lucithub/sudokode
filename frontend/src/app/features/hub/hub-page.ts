@@ -9,14 +9,14 @@ import { SkeletonStatusCard } from './components/skeleton-status-card';
   imports: [SkeletonStatusCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="flex min-h-screen items-center justify-center p-6">
+    <div class="mx-auto flex max-w-[72.5rem] items-center justify-center px-4 py-12 sm:px-6">
       <app-skeleton-status-card
         [theme]="themeStore.theme()"
         [isAuthenticated]="authStore.isAuthenticated()"
         [boardCells]="boardCells"
         (themeToggled)="themeStore.toggleTheme()"
       />
-    </main>
+    </div>
   `,
 })
 export class HubPage {
