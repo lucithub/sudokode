@@ -1,0 +1,45 @@
+[ignore]
+glob = [
+  "frontend/package-lock.json",
+  "**/dist/**",
+  "**/target/**",
+  "**/node_modules/**",
+  "frontend/.angular/**",
+]
+
+[pr_reviewer]
+extra_instructions = """
+Verify every change against the Sudokode repository invariants in REVIEW.md:
+
+- Architecture & Boundaries:
+  - Follow docs/ARCHITECTURE.md and docs/adr/.
+  - Backend (backend/): Screaming + Hexagonal Architecture (ADR-0002).
+    - ..domain.. must remain pure Java (java.* only) — no Spring, JPA, Jackson, Servlet, or shared dependencies.
+    - Web adapters (..adapter.in.web..) must go through ..application.. ports and never call ..adapter.out.. directly.
+    - Never expose JPA entities directly in REST controllers; use DTOs and MapStruct (unmappedTargetPolicy=ERROR).
+  - Frontend (frontend/): Container-Presentational + Signals + Pure TS Engine.
+    - Keep core/engine 100% framework-free TypeScript (zero @angular/* imports).
+    - Enforce ChangeDetectionStrategy.OnPush, native input()/output() signals, and zero explicit any.
+    - Keep JWT access tokens strictly in memory (AuthStore Signals) — never persist tokens in localStorage or sessionStorage.
+  - Error Handling:
+    - All HTTP/domain/MVC errors must flow through GlobalExceptionHandler and return the ApiErrorResponse envelope (timestamp, status, errorCode, message, path, requestId, fieldErrors).
+    - Do not let MVC 4xx exceptions fall into a catch-all 500 handler.
+
+- Security & Configuration:
+  - Never commit secrets or default production credentials (application-prod.yml must require env vars).
+  - Keep spring.jpa.open-in-view: false, spring.jpa.hibernate.ddl-auto: validate, and spring.flyway.baseline-on-migrate: false.
+  - Sanitize inbound correlation headers (X-Request-Id) against log injection.
+
+- Quality & Tooling:
+  - Linux executable scripts (backend/mvnw) must keep 100755 permissions in Git.
+"""
+
+[pr_code_suggestions]
+extra_instructions = """
+Respect all Sudokode invariants from REVIEW.md when proposing suggestions:
+- Keep backend ..domain.. pure Java (java.* only) and route ..adapter.in.web.. through ..application.. ports.
+- Use DTOs and MapStruct instead of exposing JPA entities from controllers.
+- Keep frontend core/engine free of @angular/* imports, use ChangeDetectionStrategy.OnPush, native input()/output() signals, zero explicit any, and keep JWT tokens strictly in memory.
+- Route HTTP/domain/MVC errors through GlobalExceptionHandler using ApiErrorResponse.
+- Never introduce hardcoded secrets, open-in-view: true, ddl-auto other than validate, or baseline-on-migrate: true.
+"""
