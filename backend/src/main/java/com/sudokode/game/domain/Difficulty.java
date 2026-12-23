@@ -20,6 +20,11 @@ public enum Difficulty {
         return maxTechniqueLabel;
     }
 
+    /**
+     * Returns the tier calibration baseline par time in seconds ({@code 180}, {@code 360},
+     * {@code 600}, {@code 900} for {@code EASY} through {@code EXPERT}). Trace-based par time for
+     * individual puzzles is computed by {@link ParTimeCalculator}.
+     */
     public int parTimeSeconds() {
         return parTimeSeconds;
     }

@@ -23,4 +23,23 @@ class DifficultyTest {
             assertThat(difficulty.maxTechniqueLabel()).isNotBlank();
         }
     }
+
+    @Test
+    void preservesCalibrationBaselinesLabelsAndRankPoints() {
+        assertThat(Difficulty.EASY.parTimeSeconds()).isEqualTo(180);
+        assertThat(Difficulty.EASY.baseRankPoints()).isEqualTo(15);
+        assertThat(Difficulty.EASY.maxTechniqueLabel()).isEqualTo("Naked Singles");
+
+        assertThat(Difficulty.MEDIUM.parTimeSeconds()).isEqualTo(360);
+        assertThat(Difficulty.MEDIUM.baseRankPoints()).isEqualTo(25);
+        assertThat(Difficulty.MEDIUM.maxTechniqueLabel()).isEqualTo("Hidden Singles");
+
+        assertThat(Difficulty.HARD.parTimeSeconds()).isEqualTo(600);
+        assertThat(Difficulty.HARD.baseRankPoints()).isEqualTo(40);
+        assertThat(Difficulty.HARD.maxTechniqueLabel()).isEqualTo("Pairs & Box-Line");
+
+        assertThat(Difficulty.EXPERT.parTimeSeconds()).isEqualTo(900);
+        assertThat(Difficulty.EXPERT.baseRankPoints()).isEqualTo(60);
+        assertThat(Difficulty.EXPERT.maxTechniqueLabel()).isEqualTo("Triples & X-Wing");
+    }
 }
