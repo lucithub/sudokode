@@ -1,12 +1,14 @@
 package com.sudokode.shared.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -76,12 +78,24 @@ class SystemPingIntegrationTest {
     }
 
     @Test
-    void unknownEndpointReturnsTypedErrorEnvelopeWithRequestId() throws Exception {
-        mockMvc.perform(get("/api/v1/does-not-exist").header(RequestIdFilter.HEADER_NAME, "req-404-check"))
+    void unknownEndpointReturnsTypedErrorEnvelopeWithRequestIdWhenAuthenticated() throws Exception {
+        mockMvc.perform(get("/api/v1/does-not-exist")
+                        .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString())))
+                        .header(RequestIdFilter.HEADER_NAME, "req-404-check"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.errorCode").value("RESOURCE_NOT_FOUND"))
                 .andExpect(jsonPath("$.requestId").value("req-404-check"))
+                .andExpect(jsonPath("$.path").value("/api/v1/does-not-exist"));
+    }
+
+    @Test
+    void unknownEndpointReturns401UnauthorizedWhenAnonymous() throws Exception {
+        mockMvc.perform(get("/api/v1/does-not-exist").header(RequestIdFilter.HEADER_NAME, "req-401-check"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"))
+                .andExpect(jsonPath("$.requestId").value("req-401-check"))
                 .andExpect(jsonPath("$.path").value("/api/v1/does-not-exist"));
     }
 }

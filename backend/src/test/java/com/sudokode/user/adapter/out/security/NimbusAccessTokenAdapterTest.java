@@ -20,6 +20,7 @@ import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 class NimbusAccessTokenAdapterTest {
@@ -43,9 +44,7 @@ class NimbusAccessTokenAdapterTest {
 
         assertThat(issued.expiresInSeconds()).isEqualTo(FIFTEEN_MINUTES);
         SecretKey key = JwtSecretResolver.resolveSecretKey(BASE64_32B_SECRET, true);
-        JwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key)
-                .macAlgorithm(MacAlgorithm.HS256)
-                .build();
+        JwtDecoder decoder = fixedClockDecoder(key);
         Jwt jwt = decoder.decode(issued.token());
 
         assertThat(jwt.getHeaders().get("alg")).isEqualTo("HS256");
@@ -66,9 +65,7 @@ class NimbusAccessTokenAdapterTest {
 
         IssuedAccessToken issued = adapter.issue(user);
         SecretKey key = JwtSecretResolver.resolveSecretKey(UTF8_NON_BASE64_SECRET, false);
-        JwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key)
-                .macAlgorithm(MacAlgorithm.HS256)
-                .build();
+        JwtDecoder decoder = fixedClockDecoder(key);
         Jwt jwt = decoder.decode(issued.token());
 
         assertThat(jwt.getSubject()).isEqualTo(user.id().toString());
@@ -113,6 +110,16 @@ class NimbusAccessTokenAdapterTest {
         assertThatThrownBy(() -> new NimbusAccessTokenAdapter(
                         properties(secret, FIFTEEN_MINUTES), env, Clock.fixed(NOW, ZoneOffset.UTC)))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    private JwtDecoder fixedClockDecoder(SecretKey key) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
+        JwtTimestampValidator timestampValidator = new JwtTimestampValidator();
+        timestampValidator.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
+        decoder.setJwtValidator(timestampValidator);
+        return decoder;
     }
 
     private SecurityProperties properties(String secret, long accessTtlSeconds) {

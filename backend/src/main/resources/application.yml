@@ -26,6 +26,38 @@ spring:
     type: caffeine
     caffeine:
       spec: maximumSize=1000,expireAfterWrite=60s
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+          github:
+            client-id: ${GITHUB_CLIENT_ID}
+            client-secret: ${GITHUB_CLIENT_SECRET}
+            scope:
+              - read:user
+
+sudokode:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      access-token-ttl-seconds: ${JWT_ACCESS_TOKEN_TTL_SECONDS:900}
+      refresh-token-ttl-seconds: ${JWT_REFRESH_TOKEN_TTL_SECONDS:604800}
+    cookie:
+      name: sk_refresh
+      secure: ${JWT_COOKIE_SECURE:false}
+      same-site: Lax
+      path: /api/v1/auth
+    rate-limit:
+      user-requests-per-minute: ${USER_RATE_LIMIT_PER_MINUTE:60}
+    redirect:
+      success-url: ${OAUTH_SUCCESS_REDIRECT_URL:/auth/callback}
+      failure-url: ${OAUTH_FAILURE_REDIRECT_URL:/auth/callback?error=oauth_failed}
 
 management:
   endpoints:
