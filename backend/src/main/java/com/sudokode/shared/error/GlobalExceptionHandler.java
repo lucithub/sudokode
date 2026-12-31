@@ -5,12 +5,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -137,6 +139,25 @@ public class GlobalExceptionHandler {
                 Map.of());
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+        if (mentionsConstraint(ex, "users_username_lower_idx")) {
+            return build(
+                    HttpStatus.CONFLICT.value(),
+                    ErrorCode.USERNAME_TAKEN,
+                    "Username is already taken",
+                    request,
+                    Map.of());
+        }
+        return build(
+                HttpStatus.CONFLICT.value(),
+                ErrorCode.CONFLICT,
+                "Request conflicts with an existing resource",
+                request,
+                Map.of());
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(NoResourceFoundException ex, HttpServletRequest request) {
         return build(
@@ -161,13 +182,28 @@ public class GlobalExceptionHandler {
     private HttpStatus resolveHttpStatus(ErrorCode errorCode) {
         return switch (errorCode) {
             case VALIDATION_ERROR, INVALID_REQUEST_BODY, INVALID_BOARD_SOLUTION -> HttpStatus.BAD_REQUEST;
+            case UNAUTHORIZED, INVALID_REFRESH_TOKEN -> HttpStatus.UNAUTHORIZED;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case METHOD_NOT_ALLOWED -> HttpStatus.METHOD_NOT_ALLOWED;
             case UNSUPPORTED_MEDIA_TYPE -> HttpStatus.UNSUPPORTED_MEDIA_TYPE;
             case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
-            case GAME_VERSION_CONFLICT, DAILY_ATTEMPT_ALREADY_USED -> HttpStatus.CONFLICT;
+            case CONFLICT, GAME_VERSION_CONFLICT, DAILY_ATTEMPT_ALREADY_USED, USERNAME_TAKEN -> HttpStatus.CONFLICT;
             case RATE_LIMIT_EXCEEDED -> HttpStatus.TOO_MANY_REQUESTS;
             case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
+    }
+
+    private boolean mentionsConstraint(Throwable throwable, String constraintName) {
+        String needle = constraintName.toLowerCase(Locale.ROOT);
+        Throwable current = throwable;
+        while (current != null) {
+            String message = current.getMessage();
+            if (message != null && message.toLowerCase(Locale.ROOT).contains(needle)) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     private ResponseEntity<ApiErrorResponse> build(

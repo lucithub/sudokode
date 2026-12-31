@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.core.MethodParameter;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -53,11 +54,16 @@ class GlobalExceptionHandlerTest {
         assertDomain(ErrorCode.VALIDATION_ERROR, HttpStatus.BAD_REQUEST);
         assertDomain(ErrorCode.INVALID_REQUEST_BODY, HttpStatus.BAD_REQUEST);
         assertDomain(ErrorCode.INVALID_BOARD_SOLUTION, HttpStatus.BAD_REQUEST);
+        assertDomain(ErrorCode.UNAUTHORIZED, HttpStatus.UNAUTHORIZED);
+        assertDomain(ErrorCode.FORBIDDEN, HttpStatus.FORBIDDEN);
+        assertDomain(ErrorCode.INVALID_REFRESH_TOKEN, HttpStatus.UNAUTHORIZED);
         assertDomain(ErrorCode.METHOD_NOT_ALLOWED, HttpStatus.METHOD_NOT_ALLOWED);
         assertDomain(ErrorCode.UNSUPPORTED_MEDIA_TYPE, HttpStatus.UNSUPPORTED_MEDIA_TYPE);
         assertDomain(ErrorCode.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND);
+        assertDomain(ErrorCode.CONFLICT, HttpStatus.CONFLICT);
         assertDomain(ErrorCode.GAME_VERSION_CONFLICT, HttpStatus.CONFLICT);
         assertDomain(ErrorCode.DAILY_ATTEMPT_ALREADY_USED, HttpStatus.CONFLICT);
+        assertDomain(ErrorCode.USERNAME_TAKEN, HttpStatus.CONFLICT);
         assertDomain(ErrorCode.RATE_LIMIT_EXCEEDED, HttpStatus.TOO_MANY_REQUESTS);
         assertDomain(ErrorCode.INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR);
     }
@@ -122,6 +128,25 @@ class GlobalExceptionHandlerTest {
                 handler.handleUnexpected(new RuntimeException("boom"), request);
         assertThat(unexpectedRes.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(unexpectedRes.getBody().errorCode()).isEqualTo(ErrorCode.INTERNAL_ERROR);
+    }
+
+    @Test
+    void handlesDataIntegrityViolationForUsernameIndexAndGenericConflict() {
+        DataIntegrityViolationException usernameEx = new DataIntegrityViolationException(
+                "could not execute statement",
+                new RuntimeException(
+                        "ERROR: duplicate key value violates unique constraint \"users_username_lower_idx\""));
+        ResponseEntity<ApiErrorResponse> usernameRes = handler.handleDataIntegrityViolation(usernameEx, request);
+        assertThat(usernameRes.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(usernameRes.getBody()).isNotNull();
+        assertThat(usernameRes.getBody().errorCode()).isEqualTo(ErrorCode.USERNAME_TAKEN);
+
+        DataIntegrityViolationException otherEx =
+                new DataIntegrityViolationException("duplicate key violates oauth_accounts_provider_key");
+        ResponseEntity<ApiErrorResponse> otherRes = handler.handleDataIntegrityViolation(otherEx, request);
+        assertThat(otherRes.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(otherRes.getBody()).isNotNull();
+        assertThat(otherRes.getBody().errorCode()).isEqualTo(ErrorCode.CONFLICT);
     }
 
     private void assertDomain(ErrorCode code, HttpStatus expectedStatus) {
