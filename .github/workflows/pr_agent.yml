@@ -23,16 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     steps:
       - name: Run PR Agent
-        if: env.GROQ_API_KEY != ''
+        if: env.OPENROUTER_API_KEY != ''
         id: pragent
         uses: the-pr-agent/pr-agent@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          config.model: "groq/openai/gpt-oss-120b"
-          config.fallback_models: '["groq/openai/gpt-oss-20b"]'
+          config.model: "openrouter/openrouter/free"
+          config.fallback_models: "[]"
+          config.custom_model_max_tokens: "32000"
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "false"
           github_action_config.auto_improve: "false"
