@@ -14,7 +14,7 @@ public record Username(String value) {
     private static final Pattern VALID_PATTERN = Pattern.compile("^[a-z0-9_]{3,24}$");
     private static final Pattern FOUR_HEX_PATTERN = Pattern.compile("^[0-9a-f]{4}$");
     private static final Pattern NON_ALLOWED_CHARS = Pattern.compile("[^a-z0-9_]+");
-    private static final Pattern EDGE_UNDERSCORES = Pattern.compile("^_+|_+$");
+    private static final Pattern EDGE_UNDERSCORES = Pattern.compile("(^_+)|(_+$)");
 
     private static final Set<String> RESERVED = Set.of(
             "admin",

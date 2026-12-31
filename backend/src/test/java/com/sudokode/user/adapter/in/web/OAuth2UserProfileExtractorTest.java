@@ -50,8 +50,13 @@ class OAuth2UserProfileExtractorTest {
     void rejectsMissingSubjectOrUnsupportedProvider() {
         OAuth2User missingSub = new DefaultOAuth2User(
                 List.of(new SimpleGrantedAuthority("ROLE_USER")), Map.of("name", "No Sub"), "name");
+        OAuth2User blankGithubId = new DefaultOAuth2User(
+                List.of(new SimpleGrantedAuthority("ROLE_USER")), Map.of("id", "   ", "login", "octo"), "login");
 
         assertThatThrownBy(() -> extractor.extract("google", missingSub)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> extractor.extract("github", missingSub)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> extractor.extract("github", blankGithubId))
+                .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> extractor.extract("gitlab", missingSub)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> extractor.extract("google", null)).isInstanceOf(IllegalArgumentException.class);
     }

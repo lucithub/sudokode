@@ -23,36 +23,41 @@ public class OAuth2UserProfileExtractor {
     }
 
     private ProvisionOAuthUserCommand extractGoogle(Map<String, Object> attributes) {
-        String sub = requireNonBlank(stringAttribute(attributes, "sub"), "Google sub attribute is missing");
-        String name = stringAttribute(attributes, "name");
+        String sub = requireStringAttribute(attributes, "sub", "Google sub attribute is missing");
+        String name = optionalStringAttribute(attributes, "name");
         return new ProvisionOAuthUserCommand(OAuthProvider.GOOGLE, sub, name, name);
     }
 
     private ProvisionOAuthUserCommand extractGithub(Map<String, Object> attributes) {
-        String id = requireNonBlank(idAttribute(attributes, "id"), "GitHub id attribute is missing");
-        String login = stringAttribute(attributes, "login");
-        String name = stringAttribute(attributes, "name");
+        String id = requireIdAttribute(attributes, "id", "GitHub id attribute is missing");
+        String login = optionalStringAttribute(attributes, "login");
+        String name = optionalStringAttribute(attributes, "name");
         String displayName = name != null && !name.isBlank() ? name : login;
         return new ProvisionOAuthUserCommand(OAuthProvider.GITHUB, id, login, displayName);
     }
 
-    private String stringAttribute(Map<String, Object> attributes, String key) {
+    private String optionalStringAttribute(Map<String, Object> attributes, String key) {
         Object value = attributes.get(key);
         return value instanceof String str ? str : null;
     }
 
-    private String idAttribute(Map<String, Object> attributes, String key) {
+    private String requireStringAttribute(Map<String, Object> attributes, String key, String message) {
         Object value = attributes.get(key);
-        if (value == null) {
-            return null;
-        }
-        return String.valueOf(value);
-    }
-
-    private String requireNonBlank(String value, String message) {
-        if (value == null || value.isBlank()) {
+        if (!(value instanceof String str) || str.isBlank()) {
             throw new IllegalArgumentException(message);
         }
-        return value.trim();
+        return str.trim();
+    }
+
+    private String requireIdAttribute(Map<String, Object> attributes, String key, String message) {
+        Object value = attributes.get(key);
+        if (value == null) {
+            throw new IllegalArgumentException(message);
+        }
+        String trimmed = String.valueOf(value).trim();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException(message);
+        }
+        return trimmed;
     }
 }
